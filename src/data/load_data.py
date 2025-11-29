@@ -1,8 +1,10 @@
 # 数据加载
-
 from pathlib import Path
+
 import pandas as pd
-from src.utils.logger import setup_logging, get_data_path
+
+from src.utils.config import get_input_data_path,get_output_data_path
+from src.utils.logger import setup_logging
 
 # 初始化本模块的日志器（名称为 src.data.load_data）
 logger = setup_logging(__name__)
@@ -15,7 +17,7 @@ def load_raw_data() -> pd.DataFrame:
     Returns:
         pd.DataFrame: 原始数据 DataFrame
     """
-    raw_data_path = get_data_path()
+    raw_data_path = get_input_data_path()
     logger.info(f"正在加载原始数据: {raw_data_path.resolve()}")
 
     if not raw_data_path.exists():
@@ -32,4 +34,14 @@ def load_raw_data() -> pd.DataFrame:
         raise
 
 
-load_raw_data()
+def save_cleaned_data(df: pd.DataFrame):
+    """保存清洗后数据"""
+    output_path = Path(get_output_data_path())
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    #保存
+    df.to_csv(output_path, index=False, encoding="utf-8")
+    #打印
+    logger.info(f"清洗后数据已保存至: {output_path.resolve()}")
+
+# 验证
+# load_raw_data()

@@ -1,0 +1,29 @@
+# config/config.yaml
+project:
+  name: Chinese-Housing-Market-EDA
+
+paths:
+  raw_data: "data/raw/house_sales.csv"
+  processed_data: "data/processed/cleaned.csv"
+  logs_dir: "logs"
+  reports_dir: "reports"
+  figures_dir: "reports/figures"
+
+data_cleaning:
+  drop_duplicates: true
+  iqr_factor: 1.5
+  handle_missing: drop
+#
+#feature_engineering:
+#  enable_age: true
+#  enable_renovation: true
+#  top_zip_codes: 20
+#
+#visualization:
+#  save_dpi: 300
+#  format: "png"
+
+logging:
+  level: "INFO"
+  console: true
+  file: true

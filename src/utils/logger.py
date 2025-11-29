@@ -1,40 +1,9 @@
 # 日志工具
 # src/utils/logger.py
 
-
+from src.utils.config import get_project_root
 import logging
-from pathlib import Path
 import yaml
-
-
-def get_data_path() -> Path:
-    """获取原生数据位置"""
-    project_root = get_project_root()
-    config = get_config_path()
-    raw_data_path = project_root / config["paths"]["raw_data"]
-    return raw_data_path
-
-
-def get_config_path() -> Path:
-    """获取config文件位置"""
-    project_root = get_project_root()
-    # 自动适配操作系统
-    config_path = project_root / "config" / "config.yaml"
-    with open(config_path, "r", encoding="utf-8") as f:
-        import yaml
-        config = yaml.safe_load(f)
-    return config
-
-
-def get_project_root() -> Path:
-    """获取项目根目录（包含 config/ 的目录）"""
-    # 从当前文件向上查找
-    current = Path(__file__).resolve()
-    for parent in current.parents:
-        if (parent / "config" / "config.yaml").exists():
-            return parent
-    # 如果找不到，回退到当前工作目录
-    return Path.cwd()
 
 
 def setup_logging(name: str = None):
