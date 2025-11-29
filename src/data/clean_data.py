@@ -28,7 +28,7 @@ def _log_row_change(df_before: pd.DataFrame, df_after: pd.DataFrame, operation: 
     if removed > 0:
         logger.info(f"{operation}：移除 {removed} 行（{len(df_before)} → {len(df_after)}）")
     else:
-        logger.info(f"{operation}：无行被移除（{len(df_after)} 行）")
+        logger.info(f"{operation}：最后得到（{len(df_after)} 行）")
 
 
 def _handle_missing_values(df: pd.DataFrame, strategy: str = "drop") -> pd.DataFrame:
@@ -74,8 +74,8 @@ def _apply_iqr_outlier_removal(df: pd.DataFrame, factor: float = 1.5) -> pd.Data
         # 过滤异常值（保留正常范围）
         df_after = df[(df[col] >= lower_bound) & (df[col] <= upper_bound)]
 
-    _log_row_change(df, df_after, "step3✅开始 : IQR 异常值处理(factor={factor})")
-    logger.info(f"step3✅结束 : IQR 异常值处理处理完毕(factor={factor})")
+    _log_row_change(df, df_after, f"step3✅开始 : IQR 异常值处理(factor={factor})")
+    logger.info(f"step3✅结束 : IQR 异常值处理处理完毕")
 
     return df_after
 

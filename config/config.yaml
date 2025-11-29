@@ -13,11 +13,13 @@ data_cleaning:
   drop_duplicates: true
   iqr_factor: 1.5
   handle_missing: drop
-#
-#feature_engineering:
-#  enable_age: true
-#  enable_renovation: true
-#  top_zip_codes: 20
+
+feature_engineering:
+  enable_age: true                # 是否构造房龄
+  enable_renovation_flag: true    # 是否构造翻新标志
+  enable_price_per_sqft: true     # 是否构造单价（如果有面积）
+  top_zip_codes: 20               # 邮编分组：Top K 保留，其余归为 OTHER
+  current_year: 2025              # 用于计算房龄
 #
 #visualization:
 #  save_dpi: 300
