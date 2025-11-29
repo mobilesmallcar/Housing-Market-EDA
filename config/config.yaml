@@ -20,7 +20,10 @@ feature_engineering:
   enable_price_per_sqft: true     # 是否构造单价（如果有面积）
   top_zip_codes: 20               # 邮编分组：Top K 保留，其余归为 OTHER
   current_year: 2025              # 用于计算房龄
-#
+
+analysis:
+  correlation_top_k: 10
+  group_by_age_bins: [ 0, 10, 30, 100 ]  # 房龄分箱
 #visualization:
 #  save_dpi: 300
 #  format: "png"

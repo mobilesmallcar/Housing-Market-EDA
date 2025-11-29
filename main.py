@@ -6,7 +6,7 @@ from pathlib import Path
 from src.data.load_data import load_raw_data, save_cleaned_data
 from src.data.clean_data import clean_data
 from src.data.feature_engineer import apply_feature_engineering
-# from src.analysis.descriptive_stats import run_descriptive_analysis
+from src.analysis import run_analysis
 from src.utils.logger import setup_logging
 import warnings
 import sys
@@ -26,7 +26,7 @@ def main():
     df = clean_data(df)
     save_cleaned_data(df)
     df = apply_feature_engineering(df)
-    # run_descriptive_analysis(df)
+    run_analysis(df)
     print("所有分析完成！图表已保存至 reports/figures/")
     logger.info("✅ 项目执行完成")
 

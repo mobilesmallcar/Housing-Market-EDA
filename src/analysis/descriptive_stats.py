@@ -1,1 +1,32 @@
 # 描述性统计
+# src/analysis/descriptive_stats.py
+"""
+描述性统计：计算数值列的均值、中位数、四分位数、标准差等
+"""
+
+import pandas as pd
+from src.utils import setup_logging
+
+logger = setup_logging(__name__)
+
+
+def generate_descriptive_stats(df: pd.DataFrame, output_path: str = None):
+    """
+    对所有数值列生成描述性统计，并可选保存到 CSV
+    """
+    numeric_cols = df.select_dtypes(include=["number"]).columns
+    if len(numeric_cols) == 0:
+        logger.warning("未找到数值列，跳过描述性统计")
+        return None
+
+    # 使用 describe() 获取：count, mean, std, min, 25%, 50%, 75%, max
+    stats = df[numeric_cols].describe()
+
+    logger.info("📊 描述性统计（数值列）:")
+    logger.info(f"\n{stats}")
+
+    if output_path:
+        stats.to_csv(output_path, encoding="utf-8")
+        logger.info(f"描述性统计已保存至: {output_path}")
+
+    return stats
