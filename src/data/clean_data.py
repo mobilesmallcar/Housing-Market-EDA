@@ -61,7 +61,7 @@ def _remove_duplicates(df: pd.DataFrame) -> pd.DataFrame:
 
 def _apply_iqr_outlier_removal(df: pd.DataFrame, factor: float = 1.5) -> pd.DataFrame:
     """对所有数值列应用 IQR 方法移除异常值"""
-    df_after = None
+    df_after = df.copy()
     numeric_cols = df.select_dtypes(include=["number"]).columns.tolist()
 
     for col in numeric_cols:
@@ -72,7 +72,9 @@ def _apply_iqr_outlier_removal(df: pd.DataFrame, factor: float = 1.5) -> pd.Data
         upper_bound = Q3 + factor * IQR
 
         # 过滤异常值（保留正常范围）
-        df_after = df[(df[col] >= lower_bound) & (df[col] <= upper_bound)]
+        df_after = df_after[
+            (df_after[col] >= lower_bound) & (df_after[col] <= upper_bound)
+        ]
 
     _log_row_change(df, df_after, f"step3✅开始 : IQR 异常值处理(factor={factor})")
     logger.info(f"step3✅结束 : IQR 异常值处理处理完毕")
