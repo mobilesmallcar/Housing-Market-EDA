@@ -28,43 +28,46 @@ _RAW_CONFIG = _load_raw_config()
 
 def get_cleaning_config():
     """获取数据清洗相关配置（按固定顺序返回元组）"""
-    cfg = _RAW_CONFIG["data_cleaning"]
+    cfg = _RAW_CONFIG.get("data_cleaning", {})
     return (
-        cfg["drop_duplicates"],  # bool
-        cfg["handle_missing"],  # str
-        cfg["iqr_factor"]  # float
+        cfg.get("drop_duplicates", True),  # bool
+        cfg.get("handle_missing", "drop"),  # str
+        cfg.get("iqr_factor", 1.5)  # float
     )
 
 
 def get_input_data_path() -> Path:
     """获取原生数据位置"""
-    project_root = get_project_root()
-    raw_data_path = project_root / _RAW_CONFIG["paths"]["raw_data"]
-    return raw_data_path
+    rel_path = _RAW_CONFIG.get("paths", {}).get("raw_data", "data/raw/house_sales.csv")
+    return get_project_root() / rel_path
 
 
 def get_output_data_path() -> Path:
     """获取清洗后数据路径（processed_data）"""
-    rel_path = _RAW_CONFIG["paths"]["processed_data"]
+    rel_path = _RAW_CONFIG.get("paths", {}).get("processed_data", "data/processed/cleaned.csv")
     return get_project_root() / rel_path
 
 
 def get_analysis_config():
     """获取数据清洗相关配置（按固定顺序返回元组）"""
-    cfg = _RAW_CONFIG["analysis"]
+    cfg = _RAW_CONFIG.get("analysis", {})
     return (
-        cfg["correlation_top_k"],
-        cfg["group_by_age_bins"],
-        cfg["corr_method"],
+        cfg.get("top_k", 10),
+        cfg.get("top_zip_k", 20),
+        cfg.get("corr_method", "pearson"),
+        cfg.get("time_granularity", "year")
     )
 
 
 def get_report_data_path():
-    """获取报告数据位置"""
+    """
+    获取统一的输出路径配置
+    返回: (reports_dir: Path, figures_dir: Path)
+    """
     project_root = get_project_root()
-    reports_dir = project_root / _RAW_CONFIG["paths"]["reports_dir"]
-    figures_dir = project_root / _RAW_CONFIG["paths"]["figures_dir"]
+    output_config = _RAW_CONFIG["paths"]
+
     return (
-        reports_dir,
-        figures_dir
+        project_root / output_config.get("reports_dir", "reports"),
+        project_root / output_config.get("figures_dir", "reports/figure")
     )
