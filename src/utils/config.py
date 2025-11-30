@@ -55,6 +55,7 @@ def get_analysis_config():
     return (
         cfg["correlation_top_k"],
         cfg["group_by_age_bins"],
+        cfg["corr_method"],
     )
 
 

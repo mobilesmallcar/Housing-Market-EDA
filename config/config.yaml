@@ -22,6 +22,7 @@ feature_engineering:
   current_year: 2025              # 用于计算房龄
 
 analysis:
+  corr_method: pearson
   correlation_top_k: 10
   group_by_age_bins: [ 0, 10, 30, 100 ]  # 房龄分箱
 #visualization:

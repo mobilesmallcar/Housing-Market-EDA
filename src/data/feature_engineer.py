@@ -109,7 +109,7 @@ def add_price_per_sqft(df: pd.DataFrame) -> pd.DataFrame:
 
 def apply_feature_engineering(df: pd.DataFrame) -> pd.DataFrame:
     """主特征工程流程"""
-    logger.info("🚀 开始特征工程...")
+    logger.info("Start🚀 : 开始特征工程...")
 
     # 1. 读取配置
     cfg = _RAW_CONFIG["feature_engineering"]
@@ -150,6 +150,6 @@ def apply_feature_engineering(df: pd.DataFrame) -> pd.DataFrame:
     # 5. 计算实际新增特征
     final_columns = set(df.columns)
     new_features = sorted(final_columns - initial_columns)
-    logger.info(f"✅ 特征工程完成！新增 {len(new_features)} 个特征: {', '.join(new_features)}（共 {len(df.columns)} 列）")
+    logger.info(f"End🆗 : 特征工程完成！新增 {len(new_features)} 个特征: {', '.join(new_features)}（共 {len(df.columns)} 列）✅")
 
     return df

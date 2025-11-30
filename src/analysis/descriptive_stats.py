@@ -10,23 +10,24 @@ from src.utils import setup_logging
 logger = setup_logging(__name__)
 
 
-def generate_descriptive_stats(df: pd.DataFrame, output_path: str = None):
+def generate_descriptive_stats(df: pd.DataFrame, output_descriptive_csv: str = None):
     """
     对所有数值列生成描述性统计，并可选保存到 CSV
     """
+    logger.info(f"Start🚀 : 描述性统计分析执行开始")
     numeric_cols = df.select_dtypes(include=["number"]).columns
     if len(numeric_cols) == 0:
-        logger.warning("未找到数值列，跳过描述性统计")
+        logger.warning("❌无数值列，跳过描述性统计")
         return None
 
     # 使用 describe() 获取：count, mean, std, min, 25%, 50%, 75%, max
     stats = df[numeric_cols].describe()
 
-    logger.info("📊 描述性统计（数值列）:")
+    logger.info("step1✅ : 描述性统计（数值列）:")
     logger.info(f"\n{stats}")
 
-    if output_path:
-        stats.to_csv(output_path, encoding="utf-8")
-        logger.info(f"描述性统计已保存至: {output_path}")
-
+    if output_descriptive_csv:
+        stats.to_csv(output_descriptive_csv, encoding="utf-8")
+        logger.info(f"描述性统计已保存至: {output_descriptive_csv}")
+    logger.info(f"End🆗 : 描述性统计分析已执行完毕✅")
     return stats
