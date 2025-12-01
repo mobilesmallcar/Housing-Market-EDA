@@ -19,7 +19,7 @@ import matplotlib.pyplot as plt
 # ├── dist_plots_impl.py          # hist, kde, count, box, violin
 # ├── relation_plots_impl.py      # scatter, regplot, lmplot, jointplot, heatmap
 # ├── group_plots.py         # barplot, countplot, stacked bar/area
-# ├── time_plots.py          # line, area, stacked line
+# ├── time_plots_impl.py          # line, area, stacked line
 # └── geo_plots_impl.py           # 地图相关
 def plot_histogram(
         data: pd.DataFrame,
@@ -80,7 +80,32 @@ def plot_count(
     plt.tight_layout()
     plt.savefig(save_path, dpi=300, bbox_inches="tight")
     plt.close()
-
+# import seaborn as sns
+# import matplotlib.pyplot as plt
+#
+# def plot_boxplot(data, x=None, y=None, save_path=None, figsize=(8, 5)):
+#     plt.figure(figsize=figsize)
+#     if x is not None and y is not None:
+#         sns.boxplot(data=data, x=x, y=y)
+#     elif y is not None:
+#         sns.boxplot(data=data, y=y)
+#     else:
+#         raise ValueError("boxplot 至少需要指定 y 或 x+y")
+#     if save_path:
+#         plt.savefig(save_path, bbox_inches='tight')
+#     plt.close()
+#
+# def plot_violin(data, x=None, y=None, save_path=None, figsize=(8, 5)):
+#     plt.figure(figsize=figsize)
+#     if x is not None and y is not None:
+#         sns.violinplot(data=data, x=x, y=y)
+#     elif y is not None:
+#         sns.violinplot(data=data, y=y)
+#     else:
+#         raise ValueError("violinplot 至少需要指定 y 或 x+y")
+#     if save_path:
+#         plt.savefig(save_path, bbox_inches='tight')
+#     plt.close()
 
 def plot_boxplot(
         data: pd.DataFrame,

@@ -35,11 +35,14 @@ def run_analysis(df: pd.DataFrame):
         # 下方是图表类型的目录
         "dist_dir": figures_dir / "dist",
         "corr_dir": figures_dir / "corr",
+        "group_dir": figures_dir / "group",
+        "time_dir": figures_dir / "time",
         # 可继续扩展...
     }
     setup_plot_style()
     # 创建目录
-    _my_mkdir(reports_dir, figures_dir, output_config['dist_dir'])
+    _my_mkdir(reports_dir, figures_dir)
+    _my_mkdir(output_config['dist_dir'], output_config['corr_dir'], output_config['group_dir'])
 
     # 从配置读取参数
     corr_top_k, top_zip_k, corr_method, time_granularity = get_analysis_config()
@@ -50,7 +53,6 @@ def run_analysis(df: pd.DataFrame):
         output_descriptive_csv=output_config['descriptive_stats'],
         output_descriptive_png=output_config['dist_dir']
     )
-    setup_plot_style()
     # 2. 相关性分析
     analyze_correlations(
         df,
@@ -58,16 +60,20 @@ def run_analysis(df: pd.DataFrame):
         top_k=corr_top_k,
         output_corr_png=output_config['corr_dir'],
     )
-
-    # # 3. 分组分析
-    # group_analysis(
-    #     df,
-    #     output_zipcode_csv=output_config["group_zipcode"],
-    #     output_renovation_csv=output_config["group_renovation"],
-    #     output_age_csv=output_config["group_age"]
-    # )
-    # # 4.：时间序列分析
-    # analyze_time_series(df, output_config["time_series"])
+    # 3. 分组分析
+    group_analysis(
+        df,
+        output_zipcode_csv=output_config["group_zipcode"],
+        output_renovation_csv=output_config["group_renovation"],
+        output_age_csv=output_config["group_age"],
+        output_group_png=output_config['group_dir'],
+    )
+    # 4.：时间序列分析
+    analyze_time_series(
+        df,
+        time_granularity=time_granularity,
+        output_time_png=output_config['dist_dir'],
+    )
 
     logger.info("End🆗 : 全套分析完成！结果已保存至 reports/ 目录")
 

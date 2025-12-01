@@ -26,7 +26,8 @@ from src.visualization.impl.relation_plots_impl import (
     plot_hexbin,
     plot_kde_2d,
     plot_correlation_heatmap,
-    plot_top_correlations_bar
+    plot_top_correlations_bar,
+    plot_scatter_with_hue_zero,
 )
 
 logger = setup_logging(__name__)
@@ -54,12 +55,15 @@ def generate_bivariate_plots(
     output_path.mkdir(parents=True, exist_ok=True)
 
     plot_func_map = {
-        "scatter": lambda data, x, y, save: plot_scatter(data, x=x, y=y, save_path=save, figsize=figsize),
-        "regplot": lambda data, x, y, save: plot_regplot(data, x=x, y=y, save_path=save, figsize=figsize),
-        "hexbin": lambda data, x, y, save: plot_hexbin(data, x=x, y=y, save_path=save, figsize=figsize),
-        "kde_2d": lambda data, x, y, save: plot_kde_2d(data, x=x, y=y, save_path=save, figsize=figsize),
+        "scatter": lambda data, x, y, save_path: plot_scatter(data, x=x, y=y, save_path=save_path, figsize=figsize),
+        "regplot": lambda data, x, y, save_path: plot_regplot(data, x=x, y=y, save_path=save_path, figsize=figsize),
+        "hexbin": lambda data, x, y, save_path: plot_hexbin(data, x=x, y=y, save_path=save_path, figsize=figsize),
+        "kde_2d": lambda data, x, y, save_path: plot_kde_2d(data, x=x, y=y, save_path=save_path, figsize=figsize),
+        "scatter_with_hue_zero": lambda data, x, y, save_path: plot_scatter_with_hue_zero(data, x=x, y=y,
+                                                                                          zero_col="sqft_basement",
+                                                                                          save_path=save_path,
+                                                                                          figsize=figsize),
     }
-
     for pair_str, plot_types in config.items():
         if " vs " not in pair_str:
             logger.warning(f"❌ 跳过无效字段对: {pair_str}，格式应为 'y vs x'")
@@ -123,9 +127,3 @@ def generate_correlation_plots(
             logger.error(f"❌ 生成 Top 相关对条形图失败: {e}")
 
 
-# ========== 默认配置 ==========
-DEFAULT_BIVARIATE_CONFIG = {
-    "price vs sqft_above": ["scatter", "regplot"],
-    "price vs sqft_basement": ["scatter", "regplot"],
-    "price vs bedrooms": ["box", "violin"],  # 注意：box/violin 由 dist_plots 支持，此处仅示意
-}

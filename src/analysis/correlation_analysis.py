@@ -10,11 +10,16 @@ from src.utils.logger import setup_logging
 from src.visualization.relation_plots import (
     generate_correlation_plots,
     generate_bivariate_plots,
-    DEFAULT_BIVARIATE_CONFIG
 )
 
 logger = setup_logging(__name__)
 
+# ========== 默认配置 ==========
+DEFAULT_BIVARIATE_CONFIG = {
+    "price vs sqft_above": ["scatter", "regplot"],
+    "price vs sqft_basement": ["scatter", "regplot", "scatter_with_hue_zero"],
+    "price vs house_age": ["scatter", "regplot"],
+}
 
 def analyze_correlations(
         df: pd.DataFrame,

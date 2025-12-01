@@ -6,9 +6,33 @@
 
 import pandas as pd
 from src.utils import setup_logging
-from src.visualization.dist_plots import generate_univariate_plots, DEFAULT_DIST_CONFIG
+from src.visualization.dist_plots import (
+    generate_univariate_plots,
+    generate_grouped_distribution_plots,
+)
 
 logger = setup_logging(__name__)
+
+# ========== 默认配置 ==========
+DEFAULT_DIST_CONFIG = {
+    "price": ["hist", "kde", "box"],  # 房价：连续变量
+    "sqft_above": ["hist", "box"],  # 地上面积（平方米）：连续变量
+    "sqft_basement": ["hist", "box"],  # 地下室面积（平方米）：连续变量
+    "bedrooms": ["count"],  # 卧室数量：离散变量
+    # 可继续添加其他字段
+}
+DEFAULT_GROUPED_DIST_CONFIG = {
+    "price_by_bedrooms": {
+        "value_col": "price",
+        "group_col": "bedrooms",
+        "plot_types": ["box", "violin"]
+    },
+    "price_by_floors": {
+        "value_col": "price",
+        "group_col": "floors",
+        "plot_types": ["box"]
+    }
+}
 
 
 def generate_descriptive_stats(
@@ -35,7 +59,6 @@ def generate_descriptive_stats(
         stats.to_csv(output_descriptive_csv, encoding="utf-8")
         logger.info(f"描述性统计已保存至: {output_descriptive_csv}")
 
-
     logger.info("step2✅ : 开始生成单变量分布图...")
     generate_univariate_plots(
         df=df,
@@ -43,5 +66,12 @@ def generate_descriptive_stats(
         output_dir=str(output_descriptive_png)
     )
 
+    # 分组分布（如 price by bedrooms）
+    logger.info("step2✅ : 开始生成分组变量分布图...")
+    generate_grouped_distribution_plots(
+        df=df,
+        config=DEFAULT_GROUPED_DIST_CONFIG,
+        output_dir=str(output_descriptive_png)
+    )
     logger.info(f"End🆗 : 描述性统计分析已执行完毕✅")
     return stats
