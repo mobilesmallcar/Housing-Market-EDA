@@ -41,6 +41,13 @@ def get_input_data_path() -> Path:
     rel_path = _RAW_CONFIG.get("paths", {}).get("raw_data", "data/raw/house_sales.csv")
     return get_project_root() / rel_path
 
+#经纬度专用
+def get_shp_data_path() -> str:
+    """获取原生数据位置"""
+    rel_path = _RAW_CONFIG.get("paths", {}).get("shp_data", "data/raw/King_County_Parcels___parcel_area.shp")
+
+    return str(get_project_root() / rel_path)
+
 
 def get_output_data_path() -> Path:
     """获取清洗后数据路径（processed_data）"""

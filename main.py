@@ -27,8 +27,9 @@ def main():
     save_cleaned_data(df)
     df = apply_feature_engineering(df)
     run_analysis(df)
+    #生成地图-若没有shp_data可注掉
     run_visualization(df)
-    print("所有分析完成！图表已保存至 reports/figures/")
+    logger.info("所有分析完成！图表已保存至 reports/figures/")
     logger.info("End🆗 : 项目执行完成✅")
 
 

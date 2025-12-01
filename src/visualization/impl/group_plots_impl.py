@@ -1,17 +1,20 @@
+# 分组可视化功能
 # src/visualization/impl/group_plots_impl.py
 """
-分组可视化底层实现：箱线图、小提琴图、分组条形图等
+分组可视化功能汇总（用于分类 vs 数值分析）
+
+- grouped_boxplot:  分组箱线图（展示数值在各分类下的分布）
+- grouped_violin:   分组小提琴图（更精细的分布密度）
+- grouped_bar:      分组聚合条形图（支持 mean / median / count）
+
+适用场景：
+- 对比不同房型、区域、翻新状态等分组的房价分布
+- 报告中展示分组统计摘要
 """
 
 import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
-
-# box           双（数值+分类）  分组箱线图（分布 + 异常值）
-# violin        双（数值+分类）  分组小提琴图（密度分布）
-# bar_mean      双（数值+分类）  分组均值条形图
-# bar_median    双（数值+分类）  分组中位数条形图
-# bar_count     单（分类）      分类频次条形图（同 count）
 
 def plot_grouped_boxplot(
     data: pd.DataFrame,

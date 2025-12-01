@@ -1,7 +1,5 @@
+# 分组可视化统一入口
 # src/visualization/group_plots.py
-"""
-分组可视化统一入口
-"""
 
 import pandas as pd
 from pathlib import Path
@@ -17,10 +15,10 @@ logger = setup_logging(__name__)
 
 
 def generate_grouped_plots(
-    df: pd.DataFrame,
-    config: dict,
-    output_dir: str = "report/figure/group",
-    figsize=(10, 6)
+        df: pd.DataFrame,
+        config: dict,
+        output_dir: str = "report/figure/group",
+        figsize=(10, 6)
 ):
     """
     根据配置生成分组图（箱线图、小提琴图、条形图）
@@ -45,9 +43,12 @@ def generate_grouped_plots(
     plot_func_map = {
         "box": lambda data, x, y, save: plot_grouped_boxplot(data, x=x, y=y, save_path=save, figsize=figsize),
         "violin": lambda data, x, y, save: plot_grouped_violin(data, x=x, y=y, save_path=save, figsize=figsize),
-        "bar_mean": lambda data, x, y, save: plot_grouped_bar(data, x=x, y=y, agg="mean", save_path=save, figsize=figsize),
-        "bar_median": lambda data, x, y, save: plot_grouped_bar(data, x=x, y=y, agg="median", save_path=save, figsize=figsize),
-        "bar_count": lambda data, x, y, save: plot_grouped_bar(data, x=x, y=y, agg="count", save_path=save, figsize=figsize),
+        "bar_mean": lambda data, x, y, save: plot_grouped_bar(data, x=x, y=y, agg="mean", save_path=save,
+                                                              figsize=figsize),
+        "bar_median": lambda data, x, y, save: plot_grouped_bar(data, x=x, y=y, agg="median", save_path=save,
+                                                                figsize=figsize),
+        "bar_count": lambda data, x, y, save: plot_grouped_bar(data, x=x, y=y, agg="count", save_path=save,
+                                                               figsize=figsize),
     }
 
     for name, settings in config.items():

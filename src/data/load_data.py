@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.utils.config import get_input_data_path,get_output_data_path
+from src.utils.config import get_input_data_path, get_output_data_path
 from src.utils.logger import setup_logging
 
 # 初始化本模块的日志器（名称为 src.data.load_data）
@@ -38,9 +38,9 @@ def save_cleaned_data(df: pd.DataFrame):
     """保存清洗后数据"""
     output_path = Path(get_output_data_path())
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    #保存
+    # 保存
     df.to_csv(output_path, index=False, encoding="utf-8")
-    #打印
+    # 打印
     logger.info(f"清洗后数据已保存至: {output_path.resolve()}")
 
 # 验证

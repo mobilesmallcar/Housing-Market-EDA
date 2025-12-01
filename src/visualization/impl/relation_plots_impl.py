@@ -4,24 +4,20 @@ import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
 
-from src.visualization.base_plots import setup_plot_style
-
 """
-相关性分析图表（双变量 / 多变量）
+关系图可视化功能汇总（双变量 / 多变量相关性）
 
-# chart_type    变量数        用途说明
-# hist          单（可分组）   连续变量分布（清洗前后对比）
-# kde           单（可分组）   平滑分布，避免箱数影响
-# count         单（分类）     类别频次（区域、房型等）
-# box           双（数值+分类） 分组分布 + 异常值
-# violin        双（数值+分类） 分组密度分布（更精细）
+- scatter:              散点图（连续 vs 连续，支持分组 hue）
+- regplot:              带线性拟合线的散点图（趋势可视化）
+- scatter_with_hue_zero: 针对含大量零值字段（如地下室面积）的特殊散点图
+- hexbin:               蜂窝图（高密度散点替代方案）
+- kde_2d:               二维核密度图（平滑关系分布）
+- correlation_heatmap:  相关系数热力图（多变量 Pearson 相关矩阵）
+- top_correlations_bar: Top 高相关特征对条形图（用于报告）
 
-# scatter       双（连续+连续） 散点关系（如 price vs area）
-# regplot       双（连续+连续） 带拟合线的散点
-# hexbin        双（连续+连续） 高密度散点替代
-# kde_2d        双（连续+连续） 二维密度分布
-# heatmap       多变量         全局相关系数矩阵
-# top_corr_bar  多变量         Top 高相关对条形图（报告用）
+适用场景：
+- 分析 price 与 sqft_living、bedrooms 等变量的关系
+- 探索特征间共线性
 """
 
 # ========== 优化版：散点图 ==========

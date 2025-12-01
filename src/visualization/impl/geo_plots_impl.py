@@ -1,108 +1,250 @@
-# 地理可视化（邮编热力图、地图）
-# src/visualization/geo_plots_impl.py
-import pandas as pd
+# 地理可视化功能汇总
+# src/visualization/impl/geo_plots_impl.py
+
+"""
+地理可视化功能汇总
+
+- scatter_geo:      地理散点图（经度+纬度+颜色映射数值，如房价）
+- heatmap_geo:      地理点密度热力图（二维直方图，展示聚集程度）
+- choropleth_zipcode: 邮编分区着色图（需 Shapefile，按邮编聚合数值填色）
+- folium_interactive: 交互式 Folium 地图（HTML，点可点击，按房价连续着色 + 图例）
+
+特点：
+- 支持缺失值处理与字段校验
+- 自动适配 Shapefile 中的邮编字段名（如 ZCTA5CE20）
+- 交互地图使用国内友好 CDN，避免加载失败
+"""
+
 import matplotlib.pyplot as plt
-import seaborn as sns
-from pathlib import Path
-
-# 地理可视化库
+import pandas as pd
+import geopandas as gpd
 import folium
-from folium.plugins import HeatMap
-import warnings
+import matplotlib.cm as cm
+import matplotlib.colors as colors
 
-warnings.filterwarnings("ignore", message=".*initial implementation of ParallelAccelerator.*")
+def plot_geo_scatter(
+        data: pd.DataFrame,
+        lat: str = "lat",
+        lon: str = "long",
+        value_col: str = "price",
+        save_path: str = "geo_scatter.png",
+        figsize=(10, 8),
+        title: str = None
+):
+    """绘制地理散点图"""
+    if lat not in data.columns or lon not in data.columns or value_col not in data.columns:
+        raise ValueError(f"Required columns missing: {lat}, {lon}, or {value_col}")
+
+    plt.figure(figsize=figsize)
+    scatter = plt.scatter(
+        data[lon],
+        data[lat],
+        c=data[value_col],
+        cmap="viridis",
+        s=12,
+        alpha=0.7,
+        edgecolor='w',
+        linewidth=0.2
+    )
+    plt.colorbar(scatter, label=f"{value_col} (USD)")
+    if title is None:
+        title = f"{value_col} Geographic Distribution"
+    plt.title(title, fontsize=14)
+    plt.xlabel("Longitude")
+    plt.ylabel("Latitude")
+    plt.tight_layout()
+    plt.savefig(save_path, dpi=300, bbox_inches="tight")
+    plt.close()
 
 
-# 静态地图（如需）
-# import plotly.express as px
-def generate_geo_visualizations(df: pd.DataFrame, figure_dir: Path):
+def plot_geo_heatmap(
+        data: pd.DataFrame,
+        lat: str = "lat",
+        lon: str = "long",
+        save_path: str = "geo_heatmap.png",
+        figsize=(10, 8),
+        grid_size: int = 50,
+        title: str = "Point Density Heatmap"
+):
+    """绘制地理点密度热力图"""
+    if lat not in data.columns or lon not in data.columns:
+        raise ValueError(f"Required columns missing: {lat} or {lon}")
+
+    plt.figure(figsize=figsize)
+    plt.hist2d(
+        data[lon],
+        data[lat],
+        bins=grid_size,
+        cmap="inferno"
+    )
+    plt.colorbar(label="Point Count")
+    plt.title(title, fontsize=14)
+    plt.xlabel("Longitude")
+    plt.ylabel("Latitude")
+    plt.tight_layout()
+    plt.savefig(save_path, dpi=300, bbox_inches="tight")
+    plt.close()
+
+
+def plot_choropleth_zipcode(
+        df: pd.DataFrame,
+        shapefile_path: str,
+        zipcode_col: str = "zipcode",
+        value_col: str = "price",
+        agg_func: str = "median",
+        save_path: str = "choropleth_zipcode.png",
+        figsize=(12, 8)
+):
+    # 👇 关键：替换为国内可访问 CDN
+    import folium
+    folium.folium._default_js = [
+        ("https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js", "leaflet.js"),
+    ]
+    folium.folium._default_css = [
+        ("https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css", "leaflet.css"),
+    ]
+    """绘制邮编分区着色图"""
+    # 聚合数据
+    df = df.copy()
+    df[zipcode_col] = df[zipcode_col].astype(str)
+    agg_data = df.groupby(zipcode_col)[value_col].agg(agg_func).reset_index()
+
+    # 读取 Shapefile
+    gdf = gpd.read_file(shapefile_path)
+
+    # 字段名适配
+    if zipcode_col not in gdf.columns:
+        possible_cols = ["ZCTA5CE20", "ZIP_CODE", "ZIP", "GEOID"]
+        for col in possible_cols:
+            if col in gdf.columns:
+                gdf = gdf.rename(columns={col: zipcode_col})
+                break
+        else:
+            raise ValueError(f"❌ Shapefile 中未找到邮编字段！可用列: {gdf.columns.tolist()}")
+
+    gdf[zipcode_col] = gdf[zipcode_col].astype(str)
+
+    # 合并数据
+    gdf_merged = gdf.merge(agg_data, on=zipcode_col, how="left")
+    if value_col not in gdf_merged.columns:
+        raise ValueError(f"❌ 合并后缺失 '{value_col}' 列！")
+
+    # 绘图
+    fig, ax = plt.subplots(1, 1, figsize=figsize)
+    has_value = gdf_merged[gdf_merged[value_col].notna()]
+    missing = gdf_merged[gdf_merged[value_col].isna()]
+
+    has_value.plot(column=value_col, cmap="viridis", legend=True, ax=ax)
+    if not missing.empty:
+        missing.plot(ax=ax, color="lightgrey")
+
+    ax.set_title(f"{value_col} by {zipcode_col}", fontsize=14)
+    ax.set_axis_off()
+    plt.tight_layout()
+    plt.savefig(save_path, dpi=300, bbox_inches="tight")
+    plt.close()
+
+
+def plot_folium_interactive(
+    data: pd.DataFrame,
+    lat: str = "lat",
+    lon: str = "long",
+    value_col: str = "price",
+    popup_cols: list = None,
+    save_path: str = "interactive_map.html",
+    max_points: int = 5000
+):
     """
-    统一入口：生成地理相关可视化
+    生成交互式 Folium 地图，按房价（value_col）连续着色，并添加颜色图例
     """
-    figure_dir = Path(figure_dir)
-    figure_dir.mkdir(parents=True, exist_ok=True)
+    required_cols = [lat, lon, value_col]
+    if popup_cols:
+        required_cols.extend(popup_cols)
 
-    # 1. Folium 交互式热力图（HTML）
-    folium_path = figure_dir / "geo_zipcode_map.html"
-    plot_folium_heatmap(df, folium_path)
+    missing = [col for col in required_cols if col not in data.columns]
+    if missing:
+        raise ValueError(f"缺失字段: {missing}")
 
-    # 2. 邮编房价条形图（静态 PNG，便于放入报告）
-    bar_path = figure_dir / "bar_avg_price_by_zipcode.png"
-    plot_price_by_zipcode_bar(df, bar_path, top_k=20)
+    if len(data) > max_points:
+        df_plot = data.sample(n=max_points, random_state=42)
+    else:
+        df_plot = data.copy()
 
+    # 确保 value_col 是数值型
+    df_plot = df_plot.copy()
+    df_plot[value_col] = pd.to_numeric(df_plot[value_col], errors='coerce')
+    df_plot = df_plot.dropna(subset=[lat, lon, value_col])
 
-def plot_folium_heatmap(df: pd.DataFrame, output_path: Path):
-    """
-    使用 Folium 生成交互式热力图（基于 lat/long + price）
-    """
-    # 确保必要字段存在
-    if not {"lat", "long", "price"}.issubset(df.columns):
-        return
+    if df_plot.empty:
+        raise ValueError("数据为空或缺失必要字段")
 
-    # 移除缺失值
-    df_geo = df[["lat", "long", "price"]].dropna()
-    if df_geo.empty:
-        return
-
-    # 可选：对价格做对数变换，避免极端值影响热力
-    # df_geo = df_geo.copy()
-    # df_geo["price_log"] = np.log1p(df_geo["price"])
-    # heat_data = df_geo[["lat", "long", "price_log"]].values.tolist()
-
-    heat_data = df_geo[["lat", "long", "price"]].values.tolist()
-
-    # 创建地图（中心为数据均值）
-    center_lat = df_geo["lat"].mean()
-    center_lon = df_geo["long"].mean()
+    center_lat = df_plot[lat].median()
+    center_lon = df_plot[lon].median()
     m = folium.Map(
         location=[center_lat, center_lon],
-        zoom_start=11,
-        tiles="CartoDB positron"  # 简洁底图
+        zoom_start=10,
+        tiles="CartoDB positron"
     )
 
-    # 添加热力层
-    HeatMap(
-        heat_data,
-        radius=15,
-        blur=10,
-        min_opacity=0.5,
-        max_zoom=18
-    ).add_to(m)
+    # 价格范围
+    min_val = df_plot[value_col].min()
+    max_val = df_plot[value_col].max()
+
+    # 颜色映射：归一化 + colormap
+    norm = colors.Normalize(vmin=min_val, vmax=max_val)
+    cmap = cm.get_cmap("viridis")  # 可换为 "YlOrRd", "Reds", "Blues" 等
+
+    # 添加所有标记
+    for _, row in df_plot.iterrows():
+        # 构建弹窗文本
+        popup_text = f"<b>{value_col}:</b> ${row[value_col]:,.0f}"
+        if popup_cols:
+            for col in popup_cols:
+                val = row[col]
+                if pd.isna(val):
+                    display_val = "N/A"
+                elif isinstance(val, float):
+                    display_val = f"{val:.1f}"
+                else:
+                    display_val = str(val)
+                popup_text += f"<br><b>{col}:</b> {display_val}"
+
+        # 根据房价计算颜色
+        c = cmap(norm(row[value_col]))
+        marker_color = colors.to_hex(c)
+
+        folium.CircleMarker(
+            location=[row[lat], row[lon]],
+            radius=4,
+            color=marker_color,
+            fill=True,
+            fillColor=marker_color,
+            fillOpacity=0.7,
+            popup=folium.Popup(popup_text, max_width=300)
+        ).add_to(m)
+
+    # ========== 添加连续色阶图例 ==========
+    legend_html = f'''
+    <div style="
+            position: fixed; 
+            bottom: 50px; left: 50px; width: 240px; height: 90px; 
+            background-color: white; border:2px solid grey; 
+            z-index:9999; font-size:14px; padding:10px; border-radius:4px;">
+        <b>房价分布（{value_col}）</b><br>
+        <div style="display: flex; align-items: center; margin-top: 5px;">
+            <div style="
+                width: 150px; height: 15px; 
+                background: linear-gradient(to right, #440154, #482878, #3e4989, #31688e, #26828e, #1f9e89, #35b779, #6ece58, #b5de2b, #fde725);
+                margin-right: 10px;
+            "></div>
+            <div style="display: flex; flex-direction: column; font-size:12px;">
+                <span>${min_val:,.0f}</span>
+                <span>${max_val:,.0f}</span>
+            </div>
+        </div>
+    </div>
+    '''
+    m.get_root().html.add_child(folium.Element(legend_html))
 
     # 保存 HTML
-    m.save(output_path)
-    print(f"✅ Folium 热力图已保存至: {output_path}")
-
-
-def plot_price_by_zipcode_bar(df: pd.DataFrame, output_path: Path, top_k=20):
-    """
-    邮编 vs 平均房价（条形图，Top K）
-    """
-    if "zipcode" not in df.columns or "price" not in df.columns:
-        return
-
-    # 按邮编聚合平均房价
-    zipcode_stats = (
-        df.groupby("zipcode")["price"]
-        .agg(["mean", "count"])
-        .rename(columns={"mean": "avg_price", "count": "n_houses"})
-        .query("n_houses >= 10")  # 过滤样本太少的邮编
-        .sort_values("avg_price", ascending=False)
-        .head(top_k)
-    )
-
-    if zipcode_stats.empty:
-        return
-
-    plt.figure(figsize=(10, 6))
-    sns.barplot(
-        x=zipcode_stats.index.astype(str),
-        y=zipcode_stats["avg_price"]
-    )
-    plt.title(f"Top {top_k} 邮编平均房价（样本≥10）")
-    plt.xlabel("邮编")
-    plt.ylabel("平均房价 ($)")
-    plt.xticks(rotation=45)
-    plt.tight_layout()
-    plt.savefig(output_path, dpi=300)
-    plt.close()
+    m.save(save_path)

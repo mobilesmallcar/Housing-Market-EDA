@@ -6,21 +6,20 @@ import seaborn as sns
 import matplotlib.pyplot as plt
 
 
-# hist    单（可分组）      连续变量分布（清洗前后对比）
-# kde     单（可分组）      平滑分布，避免箱数影响
-# count   单（分类）        类别频次（区域、房型等）
-# box双    （数值+分类）     分组分布 + 异常值
-# violin  双（数值+分类）    分组密度分布（更精细）
+"""
+分布图可视化功能汇总
 
-# hist / kde / count 本质是单变量图，但可通过 hue 支持双变量（一个数值/分类 + 一个分组）
-# box / violin 天然是双变量图（Y=数值，X=分类）
-# visualization/
-# ├── base_plots.py          # setup_plot_style
-# ├── dist_plots_impl.py          # hist, kde, count, box, violin
-# ├── relation_plots_impl.py      # scatter, regplot, lmplot, jointplot, heatmap
-# ├── group_plots.py         # barplot, countplot, stacked bar/area
-# ├── time_plots_impl.py          # line, area, stacked line
-# └── geo_plots_impl.py           # 地图相关
+- hist:        连续变量直方图（可分组 hue）
+- kde:         连续变量核密度估计图（平滑分布）
+- count:       分类变量频次柱状图（自动统计 count）
+- box:         箱线图（单变量或按分类分组，展示分布与异常值）
+- violin:      小提琴图（结合箱线与密度，更精细展示分布形状）
+
+所有图表均支持：
+- 自动保存为高分辨率 PNG（300 DPI）
+- 中文友好标题
+- 紧凑布局（bbox_inches='tight'）
+"""
 def plot_histogram(
         data: pd.DataFrame,
         x: str,
@@ -80,32 +79,6 @@ def plot_count(
     plt.tight_layout()
     plt.savefig(save_path, dpi=300, bbox_inches="tight")
     plt.close()
-# import seaborn as sns
-# import matplotlib.pyplot as plt
-#
-# def plot_boxplot(data, x=None, y=None, save_path=None, figsize=(8, 5)):
-#     plt.figure(figsize=figsize)
-#     if x is not None and y is not None:
-#         sns.boxplot(data=data, x=x, y=y)
-#     elif y is not None:
-#         sns.boxplot(data=data, y=y)
-#     else:
-#         raise ValueError("boxplot 至少需要指定 y 或 x+y")
-#     if save_path:
-#         plt.savefig(save_path, bbox_inches='tight')
-#     plt.close()
-#
-# def plot_violin(data, x=None, y=None, save_path=None, figsize=(8, 5)):
-#     plt.figure(figsize=figsize)
-#     if x is not None and y is not None:
-#         sns.violinplot(data=data, x=x, y=y)
-#     elif y is not None:
-#         sns.violinplot(data=data, y=y)
-#     else:
-#         raise ValueError("violinplot 至少需要指定 y 或 x+y")
-#     if save_path:
-#         plt.savefig(save_path, bbox_inches='tight')
-#     plt.close()
 
 def plot_boxplot(
         data: pd.DataFrame,
@@ -156,57 +129,3 @@ def plot_violin(
     plt.tight_layout()
     plt.savefig(save_path, dpi=300, bbox_inches="tight")
     plt.close()
-# def generate_distribution_plots(df: pd.DataFrame, figure_dir: Path):
-#     """统一入口：生成所有分布图"""
-#     figure_dir = Path(figure_dir)
-#     figure_dir.mkdir(parents=True, exist_ok=True)
-# 
-#     plot_price_distribution(df, figure_dir / "hist_price.png")
-#     plot_bedrooms_distribution(df, figure_dir / "hist_bedrooms.png")
-#     plot_price_by_bedrooms(df, figure_dir / "box_price_by_bedrooms.png")
-#     plot_price_vs_sqft(df, figure_dir / "scatter_price_vs_sqft.png")
-# 
-# 
-# def plot_price_distribution(df: pd.DataFrame, output_path: Path):
-#     """房价直方图"""
-# 
-#     plt.figure(figsize=(8, 5))
-#     sns.histplot(df["price"].dropna(), kde=True, bins=30)
-#     plt.title("房价分布")
-#     plt.tight_layout()
-#     plt.savefig(output_path, dpi=300)
-#     plt.close()
-# 
-# 
-# def plot_bedrooms_distribution(df: pd.DataFrame, output_path: Path):
-#     """卧室数量直方图"""
-# 
-#     plt.figure(figsize=(8, 5))
-#     sns.histplot(df["bedrooms"].dropna(), bins=range(1, int(df["bedrooms"].max()) + 2))
-#     plt.title("卧室数量分布")
-#     plt.tight_layout()
-#     plt.savefig(output_path, dpi=300)
-#     plt.close()
-# 
-# 
-# def plot_price_by_bedrooms(df: pd.DataFrame, output_path: Path):
-#     """房价 vs 卧室数 箱线图"""
-# 
-#     df_filtered = df[df["bedrooms"].between(1, 6)].copy()
-#     plt.figure(figsize=(10, 6))
-#     sns.boxplot(data=df_filtered, x="bedrooms", y="price")
-#     plt.title("不同卧室数量下的房价分布")
-#     plt.tight_layout()
-#     plt.savefig(output_path, dpi=300)
-#     plt.close()
-# 
-# 
-# def plot_price_vs_sqft(df: pd.DataFrame, output_path: Path):
-#     """房价 vs 面积 散点图"""
-# 
-#     plt.figure(figsize=(8, 6))
-#     sns.scatterplot(data=df, x="sqft_living", y="price", alpha=0.6)
-#     plt.title("房价与居住面积关系")
-#     plt.tight_layout()
-#     plt.savefig(output_path, dpi=300)
-#     plt.close()

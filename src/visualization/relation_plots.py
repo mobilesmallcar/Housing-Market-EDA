@@ -1,3 +1,4 @@
+# 相关性分析可视化统一入口
 # src/visualization/relation_plots_impl.py
 """
 相关性分析图表（双变量 / 多变量）

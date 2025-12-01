@@ -1,3 +1,4 @@
+# 分布图可视化统一入口
 # src/visualization/dist_plots.py
 import pandas as pd
 from pathlib import Path

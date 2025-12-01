@@ -35,7 +35,7 @@ DEFAULT_GROUPED_DIST_CONFIG = {
 }
 
 
-def generate_descriptive_stats(
+def analyze_descriptive_stats(
         df: pd.DataFrame,
         output_descriptive_csv: str = None,
         output_descriptive_png: str = None

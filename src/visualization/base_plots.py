@@ -1,12 +1,13 @@
 # 基础图表设置（中文字体、美化）
 # src/visualization/base_plots.py
+
 import platform
 import matplotlib.pyplot as plt
 import seaborn as sns
 
 
 def setup_plot_style():
-    #setp1.必须先设置，seaborn会覆盖plt的字体
+    # setp1.必须先设置，seaborn会覆盖plt的字体
     sns.set_style("whitegrid")
 
     # plt.figure(figsize=(8, 5))

@@ -52,6 +52,6 @@ def setup_logging(name: str = None):
     return logger
 
 
-# 测试一下
-logger = setup_logging('xsy')
-logger.info("test first start.")
+# # 测试一下
+# logger = setup_logging('xsy')
+# logger.info("test first start.")

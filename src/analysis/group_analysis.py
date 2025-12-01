@@ -44,7 +44,7 @@ def _prepare_age_group(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def group_analysis(
+def analysis_group(
         df: pd.DataFrame,
 
         output_zipcode_csv: str = 'group_by_zipcode.csv',
