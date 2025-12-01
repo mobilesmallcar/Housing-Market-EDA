@@ -23,16 +23,20 @@
 - **字段说明**：详见项目内 [`/data/raw/README.md`](data/raw/README.md)
 - **原始来源**：
     - 该数据集最初由用户 **harlfoxem** 上传至 Kaggle，
-    - 👉 [House Sales in King County, USA](https://www.kaggle.com/datasets/harlfoxem/housesalesprediction)
+> - License: [CC0: Public Domain](https://creativecommons.org/publicdomain/zero/1.0/)
+> - 地区：美国华盛顿州 King County（含西雅图）
+> - 时间：2014–2015 年
+> - 样本量：约 21,600 条
+> - 数据👉 [House Sales in King County, USA](https://www.kaggle.com/datasets/harlfoxem/housesalesprediction)
 
 #### 1.2.2🔹 地理边界数据
 
 - **Shapefile（用于邮编分区图）**：
     - 来源：King County 官方开放地理数据平台
-    -
-    👉 [Zipcodes for King County and Surrounding Area (Shorelines)](https://gis-kingcounty.opendata.arcgis.com/datasets/06da0f67fc1948e3aae93063750ad02b_790/explore)
-- **GeoJSON（备用）**：
-    - 已转换并内置：`/data/raw/zipcodes_geojson/zipcode_shore_area.geojson`
+    - 👉 [Zipcodes for King County and Surrounding Area (Shorelines)](https://gis-kingcounty.opendata.arcgis.com/datasets/06da0f67fc1948e3aae93063750ad02b_790/explore)
+- **GeoJSON**：
+    - 同上：[Zipcodes for King County and Surrounding Area (Shorelines)](https://gis-kingcounty.opendata.arcgis.com/datasets/06da0f67fc1948e3aae93063750ad02b_790/explore)
+
 
 ### 1.3🎯 实现目标
 
@@ -58,7 +62,7 @@
 ### 2.1项目目录
 
 ```
-├── Chinese-Housing-Market-EDA/
+├── Housing-Market-EDA/
 │   ├── README.md 
 │   ├── main.py   # 主程序入口
 │   ├── print_project_tree.py # 执行可查看项目整体目录,文件解释以第一行为准
