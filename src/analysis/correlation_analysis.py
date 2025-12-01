@@ -6,6 +6,8 @@
 
 import pandas as pd
 import numpy as np
+from matplotlib.pyplot import figure
+
 from src.utils.logger import setup_logging
 from src.visualization.relation_plots import (
     generate_correlation_plots,
@@ -58,7 +60,8 @@ def analyze_correlations(
         top_pairs=top_pairs,
         method=corr_method,
         top_k=top_k,
-        output_dir=output_corr_png
+        output_dir=output_corr_png,
+        figsize=(20, 14)
     )
 
     logger.info("step2✅ : 开始生成关键双变量关系图（散点图等）...")
