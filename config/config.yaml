@@ -3,7 +3,8 @@ project:
   name: Chinese-Housing-Market-EDA
 
 paths:
-  raw_data: "data/raw/house_sales.csv"
+  raw_data: "data/raw/kc_house_data.csv"
+  shp_data: "data/raw/zipcodes/Zipcodes_for_King_County_and_Surrounding_Area_(Shorelines)___zipcode_shore_area.shp"
   processed_data: "data/processed/cleaned.csv"
   logs_dir: "logs"
   reports_dir: "reports"
