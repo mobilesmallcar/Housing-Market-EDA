@@ -116,12 +116,6 @@
 │   │   │   ├── relation_plots.py  # 相关性分析可视化统一入口
 │   │   │   ├── time_plots.py  # 时间序列可视化统一入口
 │   │   │   ├── visualization_core.py  # 地理图可视化
-│   │   │   ├── .pytest_cache/
-│   │   │   │   ├── CACHEDIR.TAG
-│   │   │   │   ├── README.md
-│   │   │   │   ├── v/
-│   │   │   │   │   ├── cache/
-│   │   │   │   │   │   ├── nodeids
 │   │   │   ├── impl/
 │   │   │   │   ├── __init__.py
 │   │   │   │   ├── dist_plots_impl.py  # 分布图（房价直方图、箱线图）
