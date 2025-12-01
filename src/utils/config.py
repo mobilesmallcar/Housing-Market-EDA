@@ -65,7 +65,7 @@ def get_report_data_path():
     返回: (reports_dir: Path, figures_dir: Path)
     """
     project_root = get_project_root()
-    output_config = _RAW_CONFIG["paths"]
+    output_config = _RAW_CONFIG.get("paths", {})
 
     return (
         project_root / output_config.get("reports_dir", "reports"),

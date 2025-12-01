@@ -6,11 +6,16 @@
 
 import pandas as pd
 from src.utils import setup_logging
+from src.visualization.dist_plots import generate_univariate_plots, DEFAULT_DIST_CONFIG
 
 logger = setup_logging(__name__)
 
 
-def generate_descriptive_stats(df: pd.DataFrame, output_descriptive_csv: str = None):
+def generate_descriptive_stats(
+        df: pd.DataFrame,
+        output_descriptive_csv: str = None,
+        output_descriptive_png: str = None
+):
     """
     对所有数值列生成描述性统计，并可选保存到 CSV
     """
@@ -29,5 +34,14 @@ def generate_descriptive_stats(df: pd.DataFrame, output_descriptive_csv: str = N
     if output_descriptive_csv:
         stats.to_csv(output_descriptive_csv, encoding="utf-8")
         logger.info(f"描述性统计已保存至: {output_descriptive_csv}")
+
+
+    logger.info("step2✅ : 开始生成单变量分布图...")
+    generate_univariate_plots(
+        df=df,
+        config=DEFAULT_DIST_CONFIG,
+        output_dir=str(output_descriptive_png)
+    )
+
     logger.info(f"End🆗 : 描述性统计分析已执行完毕✅")
     return stats

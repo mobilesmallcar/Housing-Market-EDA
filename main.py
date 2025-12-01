@@ -7,9 +7,9 @@ from src.data.load_data import load_raw_data, save_cleaned_data
 from src.data.clean_data import clean_data
 from src.data.feature_engineer import apply_feature_engineering
 from src.analysis import run_analysis
+from src.visualization.visualization_core import run_visualization
+
 from src.utils.logger import setup_logging
-import warnings
-import sys
 
 # 初始化主日志器
 logger = setup_logging(__name__)
@@ -27,8 +27,9 @@ def main():
     save_cleaned_data(df)
     df = apply_feature_engineering(df)
     run_analysis(df)
+    run_visualization(df)
     print("所有分析完成！图表已保存至 reports/figures/")
-    logger.info("✅ 项目执行完成")
+    logger.info("End🆗 : 项目执行完成✅")
 
 
 if __name__ == "__main__":

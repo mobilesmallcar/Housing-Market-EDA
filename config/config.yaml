@@ -25,6 +25,7 @@ analysis:
   corr_method: pearson
   correlation_top_k: 10
   group_by_age_bins: [ 0, 10, 30, 100 ]  # 房龄分箱
+  time_granularity: "year"  # or "quarter"
 #visualization:
 #  save_dpi: 300
 #  format: "png"
