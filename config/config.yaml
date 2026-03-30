@@ -1,9 +1,9 @@
 # config/config.yaml
 project:
-  name: Chinese-Housing-Market-EDA
+  name: Housing-Market-EDA
 
 paths:
-  raw_data: "data/raw/house_data.csv"
+  raw_data: "data/raw/house_sales.csv"
   shp_data: "data/raw/zipcodes/Zipcodes_for_King_County_and_Surrounding_Area_(Shorelines)___zipcode_shore_area.shp"
   processed_data: "data/processed/cleaned.csv"
   logs_dir: "logs"

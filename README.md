@@ -284,7 +284,9 @@ visualization/
   ```
 #### 4.1.2.安装依赖：
   ```
-  pip install -r requirements.txt
+  #方案1 :uv
+  uv lock
+  uv sync
   ```
 #### 4.1.3.准备数据：
 - 将房屋销售数据 kc_house_data.csv 放入目录：/data/raw/

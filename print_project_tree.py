@@ -1,6 +1,7 @@
 # 运行 可在控制台查看当前项目的文件树
 
 import os
+from pathlib import Path
 
 """
 功能：可在控制台查看当前项目的文件树
@@ -74,8 +75,9 @@ def print_tree_with_header(startpath, max_depth=3, exclude=None):
 
 
 if __name__ == "__main__":
-    startpath = r'D:\shangguigu\github\Chinese-Housing-Market-EDA'
-    exclude = ['.git', '__pycache__', '.idea', '.vscode', 'venv', 'env']
+    startpath = str(Path(__file__).parents[1])
+
+    exclude = ['.git', '__pycache__', '.idea', '.vscode', '.venv', 'env']
     max_depth = 5
 
     print("Project Structure with First-Line Comments:\n")
